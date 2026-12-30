@@ -15,8 +15,8 @@ local ProtectGui = protectgui or (syn and syn.protect_gui) or (function() end);
 
 local function LoadLibraryFont()
     local FontUrl = 'https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/smallest_pixel-7.ttf'
-    local FontPath = 'SametUI-SmallestPixel7.ttf'
-    local FontConfigPath = 'SametUI-SmallestPixel7.font'
+    local FontPath = 'SmallestPixel7.ttf'
+    local FontConfigPath = 'SmallestPixel7.font'
     local AssetFunction = getcustomasset or getsynasset
 
     local Success, Result = pcall(function()
@@ -32,7 +32,7 @@ local function LoadLibraryFont()
         writefile(FontPath, FontData)
 
         local Config = {
-            name = 'SametUI-SmallestPixel7',
+            name = 'SmallestPixel7',
             faces = {{
                 name = 'Regular',
                 weight = 400,
@@ -52,7 +52,7 @@ local function LoadLibraryFont()
         return Result
     end
 
-    warn('[Samet UI] Smallest Pixel 7 could not be loaded: ' .. tostring(Result))
+    warn('Smallest Pixel 7 could not be loaded: ' .. tostring(Result))
     return Font.fromEnum(Enum.Font.Code)
 end
 
