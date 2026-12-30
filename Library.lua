@@ -10,40 +10,49 @@ local RenderStepped = RunService.RenderStepped;
 local LocalPlayer = Players.LocalPlayer;
 local Mouse = LocalPlayer:GetMouse();
 
+local HttpService = game:GetService('HttpService');
 local ProtectGui = protectgui or (syn and syn.protect_gui) or (function() end);
 
 local function LoadLibraryFont()
-    local fontApi = nil
+    local FontPath = 'Tahoma-Modern-Bold.ttf'
+    local FontConfigPath = 'Tahoma-Modern-Bold.font'
+    local AssetFunction = getcustomasset or getsynasset
 
-    if type(getgenv) == 'function' then
-        local ok, env = pcall(getgenv)
-        if ok and type(env) == 'table' then
-            fontApi = env.CustomFont
+    local Success, Result = pcall(function()
+        assert(type(AssetFunction) == 'function')
+        assert(type(isfile) == 'function' and type(writefile) == 'function')
+
+        local FontData
+        if isfile(FontPath) then
+            FontData = readfile(FontPath)
+        else
+            FontData = game:HttpGet('https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/Tahoma-Modern-Bold.ttf')
+            assert(type(FontData) == 'string' and #FontData > 4096)
+            local Header = FontData:sub(1, 4)
+            assert(Header == '\0\1\0\0' or Header == 'OTTO' or Header == 'true' or Header == 'ttcf')
+            writefile(FontPath, FontData)
         end
-    end
 
-    if not fontApi then
-        fontApi = CustomFont
-    end
+        local Config = {
+            name = 'Tahoma-Modern-Bold',
+            faces = {{
+                name = 'Regular',
+                weight = 700,
+                style = 'normal',
+                assetId = AssetFunction(FontPath)
+            }}
+        }
 
-    if type(fontApi) ~= 'table' or type(fontApi.New) ~= 'function' then
-        warn('[Samet UI] CustomFont:New is unavailable; using Enum.Font.Code. Load your CustomFont module before ui.txt.')
-        return Enum.Font.Code
-    end
-
-    local ok, font = pcall(function()
-        return fontApi:New('Tahoma-Modern-Bold', 700, 'Bold', {
-            Id = 'Tahoma-Modern-Bold',
-            Url = 'https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/Tahoma-Modern-Bold.ttf'
-        })
+        writefile(FontConfigPath, HttpService:JSONEncode(Config))
+        return Font.new(AssetFunction(FontConfigPath), Enum.FontWeight.Bold, Enum.FontStyle.Normal)
     end)
 
-    if ok and font then
-        return font
+    if Success and Result then
+        return Result
     end
 
-    warn('[Samet UI] Failed to load Tahoma-Modern-Bold; using Enum.Font.Code. ' .. tostring(font))
-    return Enum.Font.Code
+    warn('[Samet UI] Tahoma-Modern-Bold could not be loaded: ' .. tostring(Result))
+    return Font.fromEnum(Enum.Font.Code)
 end
 
 local ScreenGui = Instance.new('ScreenGui');
@@ -247,7 +256,7 @@ function Library:Create(Class, Properties)
     end;
 
     if _Instance:IsA("TextLabel") or _Instance:IsA("TextBox") or _Instance:IsA("TextButton") then
-        _Instance.Font = Library.Font
+        _Instance.FontFace = Library.Font
 
         if Properties.TextSize then
             _Instance:SetAttribute("FontSizeOffset", Properties.TextSize - Library.FontSize)
@@ -277,7 +286,7 @@ end;
 function Library:CreateLabel(Properties, IsHud)
     local _Instance = Library:Create('TextLabel', {
         BackgroundTransparency = 1;
-        Font = Library.Font;
+        FontFace = Library.Font;
         TextColor3 = Library.FontColor;
         TextSize = Library.FontSize + 2;
         TextStrokeTransparency = 0;
@@ -828,7 +837,7 @@ do
             BackgroundTransparency = 1;
             Position = UDim2.new(0, 5, 0, 0);
             Size = UDim2.new(1, -5, 1, 0);
-            Font = Library.Font;
+            FontFace = Library.Font;
             PlaceholderColor3 = Color3.fromRGB(190, 190, 190);
             PlaceholderText = 'Hex color',
             Text = '#FFFFFF',
@@ -2055,7 +2064,7 @@ do
             Position = UDim2.fromOffset(0, 0),
             Size = UDim2.fromScale(5, 1),
 
-            Font = Library.Font;
+            FontFace = Library.Font;
             PlaceholderColor3 = Color3.fromRGB(190, 190, 190);
             PlaceholderText = Info.Placeholder or '';
 
