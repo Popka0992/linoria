@@ -14,44 +14,45 @@ local HttpService = game:GetService('HttpService');
 local ProtectGui = protectgui or (syn and syn.protect_gui) or (function() end);
 
 local function LoadLibraryFont()
-    local FontPath = 'Tahoma-Modern-Bold.ttf'
-    local FontConfigPath = 'Tahoma-Modern-Bold.font'
+    local FontUrl = 'https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/smallest_pixel-7.ttf'
+    local FontPath = 'SametUI-SmallestPixel7.ttf'
+    local FontConfigPath = 'SametUI-SmallestPixel7.font'
     local AssetFunction = getcustomasset or getsynasset
 
     local Success, Result = pcall(function()
-        assert(type(AssetFunction) == 'function')
-        assert(type(isfile) == 'function' and type(writefile) == 'function')
+        assert(type(AssetFunction) == 'function', 'getcustomasset/getsynasset is unavailable')
+        assert(type(writefile) == 'function', 'writefile is unavailable')
 
-        local FontData
-        if isfile(FontPath) then
-            FontData = readfile(FontPath)
-        else
-            FontData = game:HttpGet('https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/smallest_pixel-7.ttf')
-            assert(type(FontData) == 'string' and #FontData > 4096)
-            local Header = FontData:sub(1, 4)
-            assert(Header == '\0\1\0\0' or Header == 'OTTO' or Header == 'true' or Header == 'ttcf')
-            writefile(FontPath, FontData)
-        end
+        local FontData = game:HttpGet(FontUrl)
+        assert(type(FontData) == 'string' and #FontData > 4096, 'font download failed or returned an empty file')
+
+        local Header = FontData:sub(1, 4)
+        assert(Header == '\0\1\0\0' or Header == 'OTTO' or Header == 'true' or Header == 'ttcf' or Header == 'wOFF' or Header == 'wOF2', 'downloaded file is not a supported font')
+
+        writefile(FontPath, FontData)
 
         local Config = {
-            name = 'Tahoma-Modern-Bold',
+            name = 'SametUI-SmallestPixel7',
             faces = {{
                 name = 'Regular',
-                weight = 700,
+                weight = 400,
                 style = 'normal',
                 assetId = AssetFunction(FontPath)
             }}
         }
 
         writefile(FontConfigPath, HttpService:JSONEncode(Config))
-        return Font.new(AssetFunction(FontConfigPath), Enum.FontWeight.Bold, Enum.FontStyle.Normal)
+        local FontAsset = AssetFunction(FontConfigPath)
+        local LoadedFont = Font.new(FontAsset, Enum.FontWeight.Regular, Enum.FontStyle.Normal)
+        assert(LoadedFont.Family ~= '', 'font family asset was not created')
+        return LoadedFont
     end)
 
     if Success and Result then
         return Result
     end
 
-    warn('[Samet UI] Tahoma-Modern-Bold could not be loaded: ' .. tostring(Result))
+    warn('[Samet UI] Smallest Pixel 7 could not be loaded: ' .. tostring(Result))
     return Font.fromEnum(Enum.Font.Code)
 end
 
@@ -3969,6 +3970,6 @@ end;
 
 Players.PlayerAdded:Connect(OnPlayerChange);
 Players.PlayerRemoving:Connect(OnPlayerChange);
-print("hell no 11111111111 world")
+
 getgenv().Library = Library
 return Library
