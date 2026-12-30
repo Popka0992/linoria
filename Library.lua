@@ -26,7 +26,7 @@ local function LoadLibraryFont()
         if isfile(FontPath) then
             FontData = readfile(FontPath)
         else
-            FontData = game:HttpGet('https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/Inter_28pt-SemiBold.ttf')
+            FontData = game:HttpGet('https://github.com/i77lhm/storage/raw/refs/heads/main/fonts/smallest_pixel-7.ttf')
             assert(type(FontData) == 'string' and #FontData > 4096)
             local Header = FontData:sub(1, 4)
             assert(Header == '\0\1\0\0' or Header == 'OTTO' or Header == 'true' or Header == 'ttcf')
