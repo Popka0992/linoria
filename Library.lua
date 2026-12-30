@@ -583,7 +583,11 @@ function Library:MapValue(Value, MinA, MaxA, MinB, MaxB)
 end;
 
 function Library:GetTextBounds(Text, Font, Size, Resolution)
-    local Bounds = TextService:GetTextSize(Text, Size, Font, Resolution or Vector2.new(1920, 1080))
+    local MeasureFont = Font
+    if typeof(MeasureFont) == "Font" then
+        MeasureFont = Enum.Font.Code
+    end
+    local Bounds = TextService:GetTextSize(Text, Size, MeasureFont, Resolution or Vector2.new(1920, 1080))
     return Bounds.X, Bounds.Y
 end;
 
