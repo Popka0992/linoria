@@ -3967,7 +3967,7 @@ local function OnPlayerChange()
         end;
     end;
 end;
-
+print("JDKSDKSKD")
 Players.PlayerAdded:Connect(OnPlayerChange);
 Players.PlayerRemoving:Connect(OnPlayerChange);
 
